@@ -1,4 +1,5 @@
 // @ts-check
+import { QRGenerator, EmvcoQr } from '../utils/qrGenerator.js';
 /**
  * @fileoverview Tow Mileage & Split-Billing Tariff Engine for CraneTrack (AiAppFactory Standard)
  *
@@ -163,8 +164,18 @@ export class TowMileageTariffEngine {
     const clientTotalArs = clientExcessKmArs + clientSurchargesArs;
     const grandTotalArs = insuranceSubtotalArs + clientTotalArs;
 
-    // Cuerda QR BCRA 3.0 para cobro de excedente en ruta
-    const qrPaymentString = `00020101021243650014AR.GOB.BCRA.INTEROP0120CRANETRACK_AUXILIO5303032540${clientTotalArs}.005802AR5915CRANETRACK_SRL6011BUENOS_AIRES62240520EXC_KM_${excessKm}_TOW6304ABCD`;
+    // Cuerda QR BCRA 3.0 EMVCo real para cobro de excedente en ruta
+    const built = EmvcoQr.buildPayload({
+      aliasOrCbu: 'CRANETRACK.AUXILIO',
+      merchantName: 'CRANETRACK SRL',
+      merchantCity: 'BUENOS AIRES',
+      amountARS: clientTotalArs,
+      referenceId: `EXC_KM_${excessKm}_TOW`,
+      mcc: '7549',
+      guid: 'AR.GOB.BCRA.INTEROP'
+    });
+    const qrPaymentString = built.payload;
+    const qrSvg = QRGenerator.renderSvg(qrPaymentString, 200);
 
     return {
       insuranceName: convenio.name,
@@ -177,7 +188,9 @@ export class TowMileageTariffEngine {
       clientTotalArs,
       grandTotalArs,
       surchargesDetail,
-      qrPaymentString
+      qrPaymentString,
+      qrSvg,
+      referenceId: built.referenceId
     };
   }
 }

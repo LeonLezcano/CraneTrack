@@ -180,8 +180,10 @@ async function runAllTests() {
       towDistanceKm: 125,
       insuranceKey: 'LA_SEGUNDA'
     });
-    assert.ok(s.qrPaymentString.startsWith('00020101021243650014AR.GOB.BCRA.INTEROP'));
+    assert.ok(s.qrPaymentString.startsWith('000201') && s.qrPaymentString.includes('AR.GOB.BCRA.INTEROP'));
     assert.ok(s.qrPaymentString.includes(String(s.clientTotalArs)));
+    assert.ok(/6304[0-9A-F]{4}$/.test(s.qrPaymentString) && !s.qrPaymentString.endsWith('6304ABCD'));
+    assert.ok(s.qrSvg && s.qrSvg.includes('<svg'));
   });
 
   test('Capa 1.15: Fuzzing: Split-Billing con valores negativos o nulos no explota', () => {
